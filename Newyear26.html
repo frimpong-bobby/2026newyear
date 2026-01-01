@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 🎉</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at bottom, #020111, #000);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    position: absolute;
+    z-index: 2;
+    width: 100%;
+    top: 18%;
+}
+
+h1 {
+    font-size: 3.2rem;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 15px gold; }
+    to { text-shadow: 0 0 40px red; }
+}
+
+input {
+    padding: 12px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+    width: 220px;
+}
+
+button {
+    padding: 12px 20px;
+    font-size: 1rem;
+    margin: 6px;
+    border-radius: 6px;
+    border: none;
+    background: gold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: orange;
+}
+
+#wish {
+    margin-top: 20px;
+    font-size: 1.6rem;
+    color: #ffd700;
+}
+
+.share {
+    margin-top: 15px;
+}
+
+.creator {
+    position: fixed;
+    bottom: 10px;
+    width: 100%;
+    font-size: 0.9rem;
+    color: #aaa;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="container">
+    <h1>🎉 Happy New Year 🎉</h1>
+    <p>Enter your name and send New Year wishes!</p>
+
+    <input type="text" id="name" placeholder="Your Name">
+    <br>
+    <button onclick="wish()">Wish 🎆</button>
+
+    <div id="wish"></div>
+
+    <div class="share">
+        <button onclick="shareWhatsApp()">📲 Share on WhatsApp</button>
+        <button onclick="copyLink()">🔗 Copy Link</button>
+    </div>
+</div>
+
+<div class="creator">Main Creator: <strong>BOBBY</strong></div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.onresize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+};
+
+let particles = [];
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function createFirework() {
+    const x = random(100, canvas.width - 100);
+    const y = random(50, canvas.height / 2);
+    const colors = ["red", "gold", "cyan", "lime", "magenta", "orange"];
+
+    for (let i = 0; i < 180; i++) { // BIGGER fireworks
+        particles.push({
+            x, y,
+            vx: random(-6, 6),
+            vy: random(-6, 6),
+            life: 120,
+            size: random(2, 4),
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+function animate() {
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+
+        if (p.life <= 0) particles.splice(i, 1);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+setInterval(createFirework, 800);
+animate();
+
+function wish() {
+    const name = document.getElementById("name").value.trim();
+    if (!name) return;
+
+    document.getElementById("wish").innerHTML =
+        `✨ <strong>${name}</strong> wishes you a Happy & Prosperous New Year! 🎊🎇`;
+
+    for (let i = 0; i < 5; i++) {
+        setTimeout(createFirework, i * 250);
+    }
+}
+
+function shareWhatsApp() {
+    const name = document.getElementById("name").value || "Someone";
+    const text = `${name} wishes you a Happy New Year 🎉🎆\nCheck this out: ${window.location.href}`;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    alert("Link copied! Share the New Year joy 🎉");
+}
+</script>
+
+</body>
+</html>
